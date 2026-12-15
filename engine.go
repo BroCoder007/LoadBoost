@@ -153,8 +153,11 @@ func (e *engine) pick(path int, now time.Time) (int, *segment, time.Duration) {
 			s.started = now
 		}
 		s.active[path] = true
-		if path == 0 {
+		if path == 0 && e.first {
 			e.first = false
+			// A peer with no later work may be asleep. Wake it so it can
+			// arm the rescue timer even for a one-segment playlist.
+			e.notify()
 		}
 		e.paths[path].Active = n + 1
 		return n, s, 0
