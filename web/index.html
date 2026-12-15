@@ -102,11 +102,16 @@
               <div id="laneB">
                 <span class="dot alt"></span>Path B <strong>0.8 Mbps</strong>
               </div>
+              <label id="sharedLabel"
+                ><input type="checkbox" id="shared" /> Share one 0.8 Mbps
+                limit</label
+              >
             </div>
             <p id="hint"></p>
           </fieldset>
           <div id="error" role="alert" hidden></div>
           <button id="play" class="action">Play with Boost</button>
+          <button id="compare" hidden>Play the other mode</button>
         </aside>
       </div>
       <section class="monitor">
@@ -135,6 +140,22 @@
           </div>
         </div>
         <div id="traffic" hidden></div>
+      </section>
+      <section id="results" class="monitor" hidden>
+        <h2>Demo comparison</h2>
+        <p id="verdict" role="status"></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>Startup</th>
+              <th>Stalls</th>
+              <th>Time stalled</th>
+              <th>Total time</th>
+            </tr>
+          </thead>
+          <tbody id="runs"></tbody>
+        </table>
       </section>
     </main>
     <dialog>
