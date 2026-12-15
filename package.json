@@ -1,0 +1,30 @@
+{
+  "name": "loadboost",
+  "version": "1.0.0",
+  "description": "Video boosting service with parallel connections",
+  "scripts": {
+    "test": "go test ./...",
+    "prepare": "node scripts/prepare.mjs",
+    "start": "go run .",
+    "build": "go build -trimpath -o dist/LoadBoost.exe .",
+    "clip": "node scripts/clip.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BroCoder007/LoadBoost.git"
+  },
+  "keywords": [],
+  "bugs": {
+    "url": "https://github.com/BroCoder007/LoadBoost/issues"
+  },
+  "homepage": "https://github.com/BroCoder007/LoadBoost#readme",
+  "dependencies": {
+    "hls.js": "1.7.5"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "playwright-core": "1.66.0"
+  },
+  "license": "GPL-2.0-only",
+  "private": true
+}

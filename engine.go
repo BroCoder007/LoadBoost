@@ -45,11 +45,16 @@ type engine struct {
 	paths   []pathStats
 	fetch   fetcher
 	workers sync.WaitGroup
+	first   bool
 }
 
 func newEngine(total, paths int, fetch fetcher) *engine {
 	ctx, cancel := context.WithCancel(context.Background())
-	e := &engine{ctx: ctx, cancel: cancel, total: total, head: -1, fetch: fetch, changed: make(chan struct{}), pending: make(map[int]*segment), paths: make([]pathStats, paths)}
+	e := &engine{
+		ctx: ctx, cancel: cancel, total: total, head: -1, fetch: fetch,
+		changed: make(chan struct{}), pending: make(map[int]*segment),
+		paths: make([]pathStats, paths), first: true,
+	}
 	for i := range paths {
 		e.workers.Go(func() { e.run(i) })
 	}
@@ -127,6 +132,11 @@ func (e *engine) pick(path int, now time.Time) (int, *segment, time.Duration) {
 	}
 	var wait time.Duration
 	for n := e.head; n < min(e.head+window, e.total); n++ {
+		// Start the movie on the chosen primary adapter. The second worker
+		// can immediately start part two, even if it wakes first.
+		if e.first && path == 1 && n == e.head {
+			continue
+		}
 		s := e.pending[n]
 		if s.data != nil || s.failures >= maxFailures || s.active[path] {
 			continue
@@ -143,6 +153,9 @@ func (e *engine) pick(path int, now time.Time) (int, *segment, time.Duration) {
 			s.started = now
 		}
 		s.active[path] = true
+		if path == 0 {
+			e.first = false
+		}
 		e.paths[path].Active = n + 1
 		return n, s, 0
 	}

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LoadBoost · Local player</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/hls.min.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand"><img src="/mark.svg" alt="" />LoadBoost</div>
+        <div class="tools">
+          <span class="local">Local player</span
+          ><button id="help"><span>?</span> How it works</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="layout">
+        <section class="stage">
+          <div id="screen">
+            <video
+              id="video"
+              playsinline
+              preload="none"
+              poster="/poster.jpg"
+            ></video>
+            <button id="overlay" aria-label="Play video">
+              <svg viewBox="0 0 24 24">
+                <path d="M6 4Q6 2 8 3L22 11Q23.5 12 22 13L8 21Q6 22 6 20Z" />
+              </svg>
+            </button>
+            <span id="busy" hidden>Building buffer…</span>
+          </div>
+          <div class="caption">
+            <div>
+              <h1 id="title">Afterglow</h1>
+              <div id="subtitle">
+                Demo clip &nbsp; / &nbsp; 720p &nbsp; / &nbsp; 24 seconds
+              </div>
+            </div>
+            <span id="status" role="status">Ready</span>
+          </div>
+        </section>
+        <aside>
+          <h2>Playback setup</h2>
+          <fieldset id="settings">
+            <legend>Source</legend>
+            <div class="toggle">
+              <label
+                ><input type="radio" name="source" value="demo" checked />Demo
+                clip</label
+              ><label
+                ><input type="radio" name="source" value="stream" />Stream
+                URL</label
+              >
+            </div>
+            <div id="external" hidden>
+              <label for="url">HLS playlist</label>
+              <div class="entry">
+                <input
+                  id="url"
+                  type="url"
+                  placeholder="https://…/movie.m3u8"
+                  autocomplete="off"
+                  spellcheck="false"
+                /><button id="load">Load</button>
+              </div>
+              <div id="qualities" hidden>
+                <label for="quality">Quality</label
+                ><select id="quality"></select>
+              </div>
+            </div>
+            <div class="label">Connection mode</div>
+            <div class="toggle">
+              <label
+                ><input type="radio" name="mode" value="single" />Single</label
+              ><label
+                ><input type="radio" name="mode" value="boost" checked /><svg
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M14 1 3 14h7l-1 9 12-14h-8Z" /></svg
+                >Boost</label
+              >
+            </div>
+            <div id="routes" hidden>
+              <label for="primary">Primary network</label
+              ><select id="primary"></select>
+              <div id="extra">
+                <label for="secondary">Second connection</label
+                ><select id="secondary"></select>
+              </div>
+            </div>
+            <div id="lanes">
+              <div>
+                <span class="dot"></span>Path A <strong>0.8 Mbps</strong>
+              </div>
+              <div id="laneB">
+                <span class="dot alt"></span>Path B <strong>0.8 Mbps</strong>
+              </div>
+            </div>
+            <p id="hint"></p>
+          </fieldset>
+          <div id="error" role="alert" hidden></div>
+          <button id="play" class="action">Play with Boost</button>
+        </aside>
+      </div>
+      <section class="monitor">
+        <div class="heading">
+          <h2>Playback monitor</h2>
+          <span id="sample">Demo · simulated links</span>
+        </div>
+        <div class="metrics">
+          <div>Buffer ahead<strong id="buffer">0.0 s</strong></div>
+          <div>Startup<strong id="startup">—</strong></div>
+          <div>Stalls<strong id="stalls">0</strong></div>
+          <div>Time stalled<strong id="waiting">0.0 s</strong></div>
+          <div class="chart">
+            <canvas
+              width="560"
+              height="116"
+              aria-label="Per-path throughput over the last 30 seconds"
+            ></canvas>
+            <div>
+              <span class="dot"></span><span id="rateA">A · 0 Mbps</span
+              ><span id="second"
+                ><span class="dot alt"></span
+                ><span id="rateB">B · 0 Mbps</span></span
+              >
+            </div>
+          </div>
+        </div>
+        <div id="traffic" hidden></div>
+      </section>
+    </main>
+    <dialog>
+      <button id="close" aria-label="Close">×</button>
+      <h2>How it works</h2>
+      <p>
+        Single fetches one segment at a time. Boost lets a second connection
+        fetch upcoming segments while the first is busy. Both keep up to six
+        segments in the local queue.
+      </p>
+      <p>
+        The demo plays a real 1.21 Mbps video with simulated network limits. One
+        0.8 Mbps path falls behind. Two independent paths can keep up.
+      </p>
+      <p>
+        For a movie, paste a direct, public, unencrypted HLS video-on-demand URL
+        with muxed audio. Select a fixed quality and two different adapters,
+        such as Ethernet and a phone tether. The second path can use mobile
+        data. Sharing one internet link may give no speedup.
+      </p>
+      <p>
+        Buffer ahead counts playable seconds in your browser. Stalls exclude
+        startup, pauses and seeking. Segment traffic includes retries and
+        prefetch. Stop releases the local cache.
+      </p>
+      <p>
+        This player runs on this computer and handles one movie at a time. It
+        cannot change playback inside other apps or websites.
+      </p>
+    </dialog>
+  </body>
+</html>
