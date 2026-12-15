@@ -1,0 +1,47 @@
+name: Verify LoadBoost
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: go vet ./...
+      - run: go test -race ./...
+  playback:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run benchmark
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LoadBoost-Windows
+          path: |
+            dist/LoadBoost.exe
+            dist/results.json
+            LICENSE
+            README.md
+            web/*license.txt

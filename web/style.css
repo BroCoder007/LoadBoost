@@ -1,6 +1,51 @@
 * {
   box-sizing: border-box;
 }
+#lanes #sharedLabel {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+  color: var(--fade);
+  cursor: pointer;
+  font-size: 13px;
+}
+#shared {
+  accent-color: var(--a);
+  margin: 0;
+}
+#compare {
+  color: var(--a);
+  font-size: 14px;
+}
+#results {
+  margin-top: -22px;
+  overflow: auto;
+}
+#verdict {
+  color: var(--fade);
+  margin: 8px 0 16px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+th,
+td {
+  padding: 10px 8px;
+  border-top: 1px solid var(--line);
+}
+th {
+  color: var(--fade);
+  font-weight: 500;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+  padding-left: 0;
+}
 :root {
   color-scheme: dark;
   --text: #f6f5fc;

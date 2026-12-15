@@ -6,6 +6,8 @@ const choice = (name) =>
   document.querySelector("input[name=" + name + "]:checked").value;
 const demo = () => choice("source") === "demo";
 const boost = () => choice("mode") === "boost";
+const shared = () => demo() && boost() && $("shared").checked;
+const results = new Map();
 const video = $("video");
 const now = () => performance.now();
 const sec = (ms) => (ms / 1000).toFixed(1) + " s";
@@ -72,6 +74,7 @@ function options() {
   return {
     demo: demo(),
     boost: boost(),
+    shared: shared(),
     ips,
     url: $("quality").value || $("url").value.trim(),
   };
@@ -81,6 +84,9 @@ function refresh() {
   reset();
   show("error", false);
   show("lanes", demo());
+  show("sharedLabel", boost());
+  show("compare", false);
+  show("results", demo() && results.size > 0);
   show("external", !demo());
   show("routes", !demo());
   for (const id of ["laneB", "extra", "second"]) show(id, boost());
@@ -95,13 +101,15 @@ function refresh() {
   text("status", "Ready");
   text(
     "hint",
-    demo()
-      ? "Simulated links. The clip needs 1.21 Mbps. Try both modes and compare time stalled."
-      : !boost()
-        ? "One connection fetches segments in order."
-        : $("secondary").value
-          ? "Both networks will transfer video. Mobile data charges may apply."
-          : "Two connections share this network. Choose a separate adapter for more bandwidth.",
+    shared()
+      ? "Simulated shared link. Both transfers compete for the same 0.8 Mbps, below the clip’s 1.21 Mbps."
+      : demo()
+        ? "Simulated links. The clip needs 1.21 Mbps. Try both modes and compare time stalled."
+        : !boost()
+          ? "One connection fetches segments in order."
+          : $("secondary").value
+            ? "Both networks will transfer video. Mobile data charges may apply."
+            : "Two connections share this network. Choose a separate adapter for more bandwidth.",
   );
   show("overlay", true);
 }
@@ -199,6 +207,47 @@ async function sample(run) {
   }
 }
 
+function record() {
+  if (!demo() || metrics.interrupted || metrics.started === null) return;
+  const key = shared() ? "Shared" : boost() ? "Boost" : "Single";
+  results.set(key, { ...metrics, elapsed: now() - metrics.started });
+  $("runs").replaceChildren();
+  for (const mode of ["Single", "Boost", "Shared"]) {
+    const r = results.get(mode);
+    if (!r) continue;
+    const row = $("runs").insertRow();
+    for (const value of [
+      mode,
+      sec(r.startup),
+      r.stalls,
+      sec(r.waiting),
+      sec(r.elapsed),
+    ])
+      row.insertCell().textContent = value;
+  }
+  const other = key === "Single" ? "Boost" : "Single";
+  const comparison =
+    key === "Single" && results.has("Boost")
+      ? "Boost"
+      : key === "Single"
+        ? "Shared"
+        : key;
+  const diff =
+    results.get("Single")?.elapsed - results.get(comparison)?.elapsed;
+  text(
+    "verdict",
+    Number.isFinite(diff)
+      ? comparison +
+          " took " +
+          sec(Math.abs(diff)) +
+          (diff >= 0 ? " less" : " more") +
+          " than Single, including startup. Simulated links, same 720p clip."
+      : "Play " + other + " for a comparison at the same quality.",
+  );
+  text("compare", "Compare with " + other);
+  show("results", true);
+  show("compare", true);
+}
 function finish(problem = "", ended = false) {
   const run = current;
   if (!run) return;
@@ -207,6 +256,7 @@ function finish(problem = "", ended = false) {
   clearInterval(run.poll);
   run.controller.abort();
   stopWait();
+  if (ended) record();
   run.player?.destroy();
   video.pause();
   video.removeAttribute("src");
@@ -237,6 +287,7 @@ async function play(inspect = false) {
   reset();
   show("error", false);
   const o = options();
+  show("compare", false);
   const run = (current = {
     controller: new AbortController(),
     bytes: [0, 0],
@@ -355,12 +406,14 @@ video.onwaiting = () => {
 };
 video.onpause = () => {
   if (current) {
+    if (!video.ended) metrics.interrupted = true;
     stopWait();
     text("status", "Paused");
   }
 };
 video.onseeking = () => {
   if (current) {
+    if (metrics.startup !== null) metrics.interrupted = true;
     metrics.seeking = true;
     stopWait();
     text("status", "Seeking");
@@ -386,6 +439,17 @@ $("primary").onchange = () => {
 };
 $("settings").onchange = refresh;
 $("play").onclick = $("overlay").onclick = () => play();
+$("compare").onclick = () => {
+  $("shared").checked = false;
+  document.querySelector(
+    "[name=mode][value=" + (boost() ? "single" : "boost") + "]",
+  ).checked = true;
+  refresh();
+  play();
+};
+video.onratechange = () => {
+  if (current && video.playbackRate !== 1) metrics.interrupted = true;
+};
 $("load").onclick = () => {
   clearQuality();
   play(true);
